@@ -15,6 +15,17 @@ include_directories(${CMAKE_SOURCE_DIR}/include)
 add_library(${PROJECT_NAME} SHARED ${SRC_LIST})
 target_link_libraries(${PROJECT_NAME} PRIVATE ${CMAKE_THREAD_LIBS_INIT} atomic)
 
+# Find Python and pybind11
+find_package(Python3 REQUIRED Interpreter Development)
+find_package(pybind11 REQUIRED)
+
+# Add the native library module
+pybind11_add_module(${PROJECT_NAME}_native SHARED src/crossfire.cpp src/serial.cpp src/crc.cpp src/utils.cpp src/handler.cpp src/crossfire_thread.cpp)
+
+# Link to necessary libraries (if any)
+target_include_directories(${PROJECT_NAME}_native PRIVATE ${Python3_INCLUDE_DIRS})
+target_link_libraries(${PROJECT_NAME}_native PRIVATE ${Python3_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} atomic)
+
 # Build demo project
 add_executable(${PROJECT_NAME}_demo examples/main.cpp)
 target_link_libraries(${PROJECT_NAME}_demo PRIVATE ${PROJECT_NAME} ${CMAKE_THREAD_LIBS_INIT})

@@ -28,7 +28,7 @@
 #include "xcrsf/crossfire.h"
 
 int main() {
-    auto crossfire = crossfire::XCrossfire("/dev/ttyAMA0");
+    auto crossfire = crossfire::XCrossfire("/dev/serial0");
     if (crossfire.open_port()) { std::printf("Port opened...\n"); }
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
@@ -42,7 +42,7 @@ int main() {
         std::printf("Remote connected!\n");
         while (crossfire.is_paired()) {
             const auto channels = crossfire.get_channel_state();
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 6; i++) {
                 if (channels.front() != 0) { std::printf("Channel %d: %u\n", i, channels[i]); }
             }
             const auto _ = crossfire.set_telemetry_battery(11.8, 25, 1200, 96);
